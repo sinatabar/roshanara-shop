@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="روشن‌آرا، نمونهٔ تعاملی طراحی فروشگاه فارسی محصولات مراقبت پوست">
+  <meta name="theme-color" content="#fcfaf7">
+  <title>روشن‌آرا | مراقبت روزانهٔ پوست</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="shop.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#catalog">پرش به محصولات</a>
+  <header class="masthead">
+    <div class="wrap header-inner">
+      <a class="brand" href="#" aria-label="روشن‌آرا، خانه">روشن‌آرا<span>ROSHANARA</span></a>
+      <nav aria-label="ناوبری فروشگاه"><a href="#catalog">فروشگاه</a><a href="#routine">روتین روزانه</a></nav>
+      <button type="button" class="cart-button" id="open-cart">سبد خرید <span id="cart-count">۰</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> مجموعهٔ مراقبت روزانه</p>
+        <h1 id="hero-title">مراقبت از پوست،<br>به سادگی هر روز</h1>
+        <p>پاک‌کردن، آبرسانی و محافظت. محصولات روتین روزانه‌ات را یکجا ببین و بافت و کاربردشان را مقایسه کن.</p>
+        <a class="button primary" href="#catalog">دیدن محصولات <span aria-hidden="true">←</span></a>
+      </div>
+      <picture class="hero-art">
+        <img src="assets/hero.webp" alt="چیدمان سه محصول مراقبت پوست روی پایهٔ سنگی" width="1536" height="1024" fetchpriority="high">
+      </picture>
+    </section>
+
+    <section class="catalog wrap" id="catalog" aria-labelledby="catalog-title">
+      <div class="section-top">
+        <div><p class="eyebrow"><span></span> انتخاب روشن‌آرا</p><h2 id="catalog-title">محصولات مراقبت پوست</h2></div>
+        <label class="search"><span class="sr-only">جست‌وجوی محصولات</span><input id="search" type="search" placeholder="نام محصول را بنویسید"></label>
+      </div>
+      <div class="filter-row">
+        <div class="filters" id="filters" aria-label="دسته‌بندی محصولات">
+          <button type="button" aria-pressed="true" data-filter="all">همه</button>
+          <button type="button" aria-pressed="false" data-filter="cleanser">پاک‌کننده</button>
+          <button type="button" aria-pressed="false" data-filter="serum">سرم</button>
+          <button type="button" aria-pressed="false" data-filter="moisturizer">آبرسان</button>
+          <button type="button" aria-pressed="false" data-filter="spf">ضدآفتاب</button>
+        </div>
+        <p id="result-count" class="result-count" aria-live="polite"></p>
+      </div>
+      <div class="products" id="products"></div>
+      <noscript><p>برای مشاهدهٔ گالری تعاملی، جاوااسکریپت مرورگر را فعال کنید.</p></noscript>
+    </section>
+
+    <section class="routine wrap" id="routine" aria-labelledby="routine-title">
+      <div class="routine-intro"><p class="eyebrow"><span></span> راهنمای انتخاب</p><h2 id="routine-title">روتین صبح در سه قدم</h2></div>
+      <div class="routine-step"><h3>پاک‌کردن</h3><p>شویندهٔ سبک برای شروع روتین.</p><button type="button" data-jump-filter="cleanser">شوینده‌ها ←</button></div>
+      <div class="routine-step"><h3>آبرسانی</h3><p>سرم یا کرم، بر اساس بافتی که می‌پسندی.</p><button type="button" data-jump-filter="moisturizer">آبرسان‌ها ←</button></div>
+      <div class="routine-step"><h3>محافظت</h3><p>ضدآفتاب، مرحلهٔ آخر روتین صبح.</p><button type="button" data-jump-filter="spf">ضدآفتاب‌ها ←</button></div>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="wrap footer-inner"><a class="brand" href="#">روشن‌آرا<span>ROSHANARA</span></a><p>نمونهٔ طراحی فروشگاه با محصولات و سفارش آزمایشی</p><a href="#catalog">بازگشت به محصولات ↑</a></div></footer>
+
+  <dialog id="product-dialog" class="dialog product-dialog" aria-labelledby="detail-title">
+    <form method="dialog" class="close-form"><button type="submit" class="close" aria-label="بستن جزئیات محصول">×</button></form>
+    <div class="detail-body">
+      <div id="detail-image" class="product-image" aria-hidden="true"></div>
+      <div class="detail-copy">
+        <p class="eyebrow" id="detail-category"></p><h2 id="detail-title"></h2>
+        <p id="detail-description"></p>
+        <dl><div><dt>حجم</dt><dd id="detail-size"></dd></div><div><dt>بافت</dt><dd id="detail-texture"></dd></div></dl>
+        <div class="detail-action"><strong id="detail-price"></strong><button type="button" id="detail-add" class="button primary">افزودن به سبد</button></div>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="cart-dialog" class="dialog cart-dialog" aria-labelledby="cart-title">
+    <form method="dialog" class="close-form"><button type="submit" class="close" aria-label="بستن سبد خرید">×</button></form>
+    <div class="cart-inner">
+      <h2 id="cart-title">سبد خرید</h2>
+      <div id="cart-lines" class="cart-lines"></div>
+      <div class="cart-total"><span>جمع محصولات</span><strong id="cart-total">۰ تومان</strong></div>
+      <button id="checkout" type="button" class="button primary checkout">ثبت سفارش آزمایشی</button>
+      <p class="cart-note">این سفارش آزمایشی است و اطلاعات پرداخت دریافت نمی‌شود.</p>
+      <p id="checkout-status" class="checkout-status" role="status"></p>
+    </div>
+  </dialog>
+  <p id="toast" class="toast" role="status"></p>
+</body>
+</html>
