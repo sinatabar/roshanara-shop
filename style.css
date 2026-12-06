@@ -157,3 +157,27 @@ h2 { font-size: clamp(24px, 3.2vw, 39px); font-weight: 830; letter-spacing: -.02
   .cart-inner { padding: 19px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.view-controls { display: flex; align-items: center; gap: 12px; }
+.view-controls select { font: inherit; font-size: 13px; padding: 6px 9px; color: var(--ink); background: var(--white); border: 1px solid var(--line); border-radius: 8px; }
+.compare-toggle { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; background: none; border: 0; padding: 5px 0 2px; }
+.compare-square { width: 14px; height: 14px; display: inline-grid; place-items: center; border: 1px solid #aa879e; border-radius: 4px; line-height: 1; }
+.compare-toggle[aria-pressed=true] .compare-square { background: var(--accent); color: white; }
+.compare-toggle[aria-pressed=true] .compare-square::before { content: '✓'; }
+.compare-bar[hidden] { display: none; }
+.compare-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px; padding: 10px 12px; margin-bottom: 12px; background: var(--blush); border-radius: 10px; font-size: 13px; }
+.compare-bar .button { padding: 7px 12px; font-size: 12px; }
+.compare-dialog { width: 610px; }
+.compare-inner { padding: 21px; }
+.compare-inner h2 { font-size: 26px; padding-inline-end: 40px; margin-bottom: 14px; }
+.compare-inner table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.compare-inner th, .compare-inner td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: start; font-size: 13px; vertical-align: middle; overflow-wrap: anywhere; }
+.compare-inner th:first-child { width: 28%; }
+.compare-inner .product-image { max-width: 115px; border-radius: 8px; margin-bottom: 5px; }
+.compare-inner tbody th { color: var(--muted); }
+@media (max-width: 530px) {
+  .view-controls { width: 100%; justify-content: space-between; }
+  .compare-inner { padding: 14px; }
+  .compare-inner h2 { font-size: 21px; }
+  .compare-inner th, .compare-inner td { font-size: 11px; }
+}

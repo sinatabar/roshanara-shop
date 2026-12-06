@@ -6,8 +6,8 @@
   <meta name="description" content="روشن‌آرا، نمونهٔ تعاملی طراحی فروشگاه فارسی محصولات مراقبت پوست">
   <meta name="theme-color" content="#fcfaf7">
   <title>روشن‌آرا | مراقبت روزانهٔ پوست</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="shop.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script src="shop.js?v=3" defer></script>
 </head>
 <body>
   <a class="skip" href="#catalog">پرش به محصولات</a>
@@ -45,7 +45,14 @@
           <button type="button" aria-pressed="false" data-filter="moisturizer">آبرسان</button>
           <button type="button" aria-pressed="false" data-filter="spf">ضدآفتاب</button>
         </div>
-        <p id="result-count" class="result-count" aria-live="polite"></p>
+        <div class="view-controls">
+          <p id="result-count" class="result-count" aria-live="polite"></p>
+          <label><span class="sr-only">مرتب‌سازی محصولات</span><select id="sort"><option value="featured">ترتیب پیش‌فرض</option><option value="price-low">ارزان‌ترین</option><option value="price-high">گران‌ترین</option></select></label>
+        </div>
+      </div>
+      <div id="compare-bar" class="compare-bar" hidden>
+        <p id="compare-count" aria-live="polite"></p>
+        <div><button id="clear-compare" type="button" class="add">پاک کردن</button> <button id="open-compare" type="button" class="button primary" disabled>نمایش مقایسه</button></div>
       </div>
       <div class="products" id="products"></div>
       <noscript><p>برای مشاهدهٔ گالری تعاملی، جاوااسکریپت مرورگر را فعال کنید.</p></noscript>
@@ -71,6 +78,13 @@
         <dl><div><dt>حجم</dt><dd id="detail-size"></dd></div><div><dt>بافت</dt><dd id="detail-texture"></dd></div></dl>
         <div class="detail-action"><strong id="detail-price"></strong><button type="button" id="detail-add" class="button primary">افزودن به سبد</button></div>
       </div>
+    </div>
+  </dialog>
+  <dialog id="compare-dialog" class="dialog compare-dialog" aria-labelledby="compare-title">
+    <form method="dialog" class="close-form"><button type="submit" class="close" aria-label="بستن مقایسه">×</button></form>
+    <div class="compare-inner">
+      <h2 id="compare-title">مقایسهٔ محصولات</h2>
+      <table id="compare-table"></table>
     </div>
   </dialog>
   <dialog id="cart-dialog" class="dialog cart-dialog" aria-labelledby="cart-title">

@@ -1,10 +1,10 @@
 'use strict';
 
 const products = [
-  { id: 'serum', category: 'سرم', name: 'سرم آبرسان شبنم', short: 'سبک و زودجذب، مناسب لایهٔ اول روتین', description: 'سرم سبک با بافت آبکی که به‌راحتی روی پوست پخش می‌شود. در روتین نمونه، پس از پاک‌کردن و پیش از کرم قرار می‌گیرد.', size: '۳۰ میلی‌لیتر', texture: 'آبکی', price: 425000 },
-  { id: 'moisturizer', category: 'آبرسان', name: 'کرم آبرسان ابریشم', short: 'کرم نرم با بافت غنی و حس لطیف', description: 'کرم با بافت نرم برای کسانی که حس یک لایهٔ مرطوب‌کننده را می‌پسندند. ظرف دهانه‌گشاد برای برداشتن مقدار دلخواه طراحی شده است.', size: '۵۰ میلی‌لیتر', texture: 'کرمی', price: 540000 },
-  { id: 'spf', category: 'ضدآفتاب', name: 'ضدآفتاب روشن‌روز', short: 'بافت سبک با جلوهٔ طبیعی روی پوست', description: 'ضدآفتاب نمونه با بافت فلوئیدی و بسته‌بندی تیوپی. در آخرین مرحلهٔ روتین صبح قرار می‌گیرد.', size: '۴۰ میلی‌لیتر', texture: 'فلوئیدی', price: 615000 },
-  { id: 'cleanser', category: 'پاک‌کننده', name: 'شویندهٔ ملایم سپیده', short: 'ژل شست‌وشو با پمپ برای استفادهٔ روزانه', description: 'ژل شست‌وشوی نمونه برای شروع روتین. پمپ بطری به برداشتن مقدار کم و قابل‌کنترل کمک می‌کند.', size: '۱۵۰ میلی‌لیتر', texture: 'ژلی', price: 365000 }
+  { id: 'serum', category: 'سرم', name: 'سرم آبرسان شبنم', short: 'سبک و زودجذب، مناسب لایهٔ اول روتین', description: 'سرم سبک با بافت آبکی که به‌راحتی روی پوست پخش می‌شود. در روتین نمونه، پس از پاک‌کردن و پیش از کرم قرار می‌گیرد.', volume: 30, texture: 'آبکی', price: 425000 },
+  { id: 'moisturizer', category: 'آبرسان', name: 'کرم آبرسان ابریشم', short: 'کرم نرم با بافت غنی و حس لطیف', description: 'کرم با بافت نرم برای کسانی که حس یک لایهٔ مرطوب‌کننده را می‌پسندند. ظرف دهانه‌گشاد برای برداشتن مقدار دلخواه طراحی شده است.', volume: 50, texture: 'کرمی', price: 540000 },
+  { id: 'spf', category: 'ضدآفتاب', name: 'ضدآفتاب روشن‌روز', short: 'بافت سبک با جلوهٔ طبیعی روی پوست', description: 'ضدآفتاب نمونه با بافت فلوئیدی و بسته‌بندی تیوپی. در آخرین مرحلهٔ روتین صبح قرار می‌گیرد.', volume: 40, texture: 'فلوئیدی', price: 615000 },
+  { id: 'cleanser', category: 'پاک‌کننده', name: 'شویندهٔ ملایم سپیده', short: 'ژل شست‌وشو با پمپ برای استفادهٔ روزانه', description: 'ژل شست‌وشوی نمونه برای شروع روتین. پمپ بطری به برداشتن مقدار کم و قابل‌کنترل کمک می‌کند.', volume: 150, texture: 'ژلی', price: 365000 }
 ];
 
 const byId = Object.fromEntries(products.map(product => [product.id, product]));
@@ -13,6 +13,8 @@ const numbers = new Intl.NumberFormat('fa-IR');
 const toman = value => numbers.format(value) + ' تومان';
 const key = 'roshanara-demo-cart-v1';
 const cart = readCart();
+const selected = new Set();
+const millilitres = value => numbers.format(value) + ' میلی‌لیتر';
 let filter = 'all';
 let detailId = null;
 let toastTimer;
@@ -49,6 +51,9 @@ function showProducts() {
     (filter === 'all' || filter === product.id) &&
     normalise(product.name + product.category + product.short).includes(search)
   );
+  const sort = $('sort').value;
+  if (sort === 'price-low') items.sort((a, b) => a.price - b.price);
+  if (sort === 'price-high') items.sort((a, b) => b.price - a.price);
   $('result-count').textContent = numbers.format(items.length) + ' محصول';
   $('products').innerHTML = items.length ? items.map(product => `
     <article class="product">
@@ -56,9 +61,10 @@ function showProducts() {
         <div class="product-image photo-${product.id}" aria-hidden="true"></div>
       </button>
       <div class="product-info">
-        <p class="product-kicker">${product.category} · ${product.size}</p>
+        <p class="product-kicker">${product.category} · ${millilitres(product.volume)}</p>
         <h3>${product.name}</h3>
         <p class="product-desc">${product.short}</p>
+        <button type="button" class="compare-toggle" data-compare="${product.id}" aria-pressed="${selected.has(product.id)}" aria-label="مقایسهٔ ${product.name}"><span class="compare-square" aria-hidden="true"></span> مقایسه</button>
         <div class="product-bottom">
           <strong class="price">${numbers.format(product.price)} <span>تومان</span></strong>
           <button type="button" class="add" data-add="${product.id}" aria-label="افزودن ${product.name} به سبد">افزودن <span aria-hidden="true">+</span></button>
@@ -82,10 +88,35 @@ function showDetail(id) {
   $('detail-title').textContent = product.name;
   $('detail-category').textContent = product.category;
   $('detail-description').textContent = product.description;
-  $('detail-size').textContent = product.size;
+  $('detail-size').textContent = millilitres(product.volume);
   $('detail-texture').textContent = product.texture;
   $('detail-price').textContent = toman(product.price);
   $('product-dialog').showModal();
+}
+
+function syncComparison() {
+  $('compare-bar').hidden = selected.size === 0;
+  $('compare-count').textContent = selected.size === 1 ? 'یک محصول دیگر برای مقایسه انتخاب کنید.' : numbers.format(selected.size) + ' محصول برای مقایسه';
+  $('open-compare').disabled = selected.size < 2;
+  for (const button of $('products').querySelectorAll('[data-compare]')) {
+    button.setAttribute('aria-pressed', String(selected.has(button.dataset.compare)));
+  }
+}
+
+function showComparison() {
+  if (selected.size < 2) return;
+  const items = [...selected].map(id => byId[id]);
+  const rows = [
+    ['دسته', product => product.category],
+    ['بافت', product => product.texture],
+    ['حجم', product => millilitres(product.volume)],
+    ['قیمت', product => toman(product.price)],
+    ['قیمت هر ۱۰ میلی‌لیتر', product => toman(Math.round(product.price * 10 / product.volume))]
+  ];
+  $('compare-table').innerHTML = `
+    <thead><tr><th scope="col">مشخصات</th>${items.map(product => `<th scope="col"><div class="product-image photo-${product.id}" aria-hidden="true"></div>${product.name}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(([label, cell]) => `<tr><th scope="row">${label}</th>${items.map(product => `<td>${cell(product)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  $('compare-dialog').showModal();
 }
 
 function showCart() {
@@ -130,6 +161,13 @@ function addItem(id) {
 }
 
 $('search').addEventListener('input', showProducts);
+$('sort').addEventListener('change', showProducts);
+$('open-compare').addEventListener('click', showComparison);
+$('clear-compare').addEventListener('click', () => {
+  selected.clear();
+  syncComparison();
+  $('filters').querySelector('[aria-pressed=true]').focus();
+});
 $('filters').addEventListener('click', event => {
   const button = event.target.closest('[data-filter]');
   if (button) setFilter(button.dataset.filter);
@@ -147,6 +185,16 @@ $('products').addEventListener('click', event => {
   const add = event.target.closest('[data-add]');
   if (detail) showDetail(detail.dataset.detail);
   if (add) addItem(add.dataset.add);
+  const compare = event.target.closest('[data-compare]');
+  if (!compare) return;
+  const id = compare.dataset.compare;
+  if (selected.has(id)) selected.delete(id);
+  else if (selected.size < 2) selected.add(id);
+  else {
+    $('compare-count').textContent = 'برای جایگزینی، یکی از دو محصول انتخاب‌شده را بردارید.';
+    return;
+  }
+  syncComparison();
 });
 $('detail-add').addEventListener('click', () => {
   $('product-dialog').close();
