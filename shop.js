@@ -67,7 +67,7 @@ function showProducts() {
         <button type="button" class="compare-toggle" data-compare="${product.id}" aria-pressed="${selected.has(product.id)}" aria-label="مقایسهٔ ${product.name}"><span class="compare-square" aria-hidden="true"></span> مقایسه</button>
         <div class="product-bottom">
           <strong class="price">${numbers.format(product.price)} <span>تومان</span></strong>
-          <button type="button" class="add" data-add="${product.id}" aria-label="افزودن ${product.name} به سبد">افزودن <span aria-hidden="true">+</span></button>
+          <div class="product-quantity" data-control="${product.id}">${productControl(product)}</div>
         </div>
       </div>
     </article>`).join('') : '<p class="empty">محصولی با این مشخصات پیدا نشد. دسته یا عبارت جست‌وجو را تغییر دهید.</p>';
@@ -91,6 +91,7 @@ function showDetail(id) {
   $('detail-size').textContent = millilitres(product.volume);
   $('detail-texture').textContent = product.texture;
   $('detail-price').textContent = toman(product.price);
+  $('detail-quantity').innerHTML = productControl(product, true);
   $('product-dialog').showModal();
 }
 
@@ -129,17 +130,35 @@ function showCart() {
     return `
       <article class="cart-line">
         <h3>${product.name}</h3><span class="line-total">${toman(product.price * count)}</span>
-        <div class="quantity">
-          <button type="button" data-quantity="${id}" data-step="-1" aria-label="کم کردن تعداد ${product.name}">−</button>
-          <span aria-label="تعداد">${numbers.format(count)}</span>
-          <button type="button" data-quantity="${id}" data-step="1" aria-label="افزودن تعداد ${product.name}" ${count >= 20 ? 'disabled' : ''}>+</button>
-        </div>
+        ${quantityControls(product, count)}
       </article>`;
   });
   $('cart-lines').innerHTML = lines.join('') || '<p class="empty">سبد خرید خالی است.</p>';
   $('cart-total').textContent = toman(total);
   $('cart-count').textContent = numbers.format(quantity);
   $('checkout').disabled = quantity === 0;
+}
+
+function quantityControls(product, count) {
+  const remove = count === 1;
+  return `
+    <div class="quantity" role="group" aria-label="تعداد ${product.name}">
+      <button type="button" class="${remove ? 'remove' : ''}" data-quantity="${product.id}" data-step="-1" aria-label="${remove ? 'حذف ' : 'کم کردن تعداد '}${product.name}">${remove ? 'حذف' : '−'}</button>
+      <span class="quantity-current" aria-live="polite">${numbers.format(count)}</span>
+      <button type="button" data-quantity="${product.id}" data-step="1" aria-label="افزودن تعداد ${product.name}" ${count >= 20 ? 'disabled' : ''}>+</button>
+    </div>`;
+}
+
+function productControl(product, detail = false) {
+  const count = cart.get(product.id);
+  if (count) return quantityControls(product, count);
+  return `<button type="button" class="${detail ? 'button primary' : 'add'}" data-add="${product.id}" aria-label="افزودن ${product.name} به سبد">${detail ? 'افزودن به سبد' : 'افزودن +'}</button>`;
+}
+
+function syncProductControls(id) {
+  const card = $('products').querySelector(`[data-control="${id}"]`);
+  if (card) card.innerHTML = productControl(byId[id]);
+  if (detailId === id) $('detail-quantity').innerHTML = productControl(byId[id], true);
 }
 
 function changeQuantity(id, step) {
@@ -150,6 +169,7 @@ function changeQuantity(id, step) {
   $('checkout-status').textContent = '';
   persistCart();
   showCart();
+  syncProductControls(id);
   return next !== current;
 }
 
@@ -180,11 +200,20 @@ $('routine').addEventListener('click', event => {
   $('catalog').scrollIntoView();
   $('filters').querySelector('[aria-pressed=true]').focus({ preventScroll: true });
 });
+function changeProductControl(button, target) {
+  const id = button.dataset.add || button.dataset.quantity;
+  const step = button.dataset.step || '1';
+  if (button.dataset.add) addItem(id);
+  else changeQuantity(id, Number(step));
+  const next = target.querySelector(`[data-step="${step}"]:enabled, [data-add]`) || target.querySelector('button:enabled');
+  next?.focus({ preventScroll: true });
+}
+
 $('products').addEventListener('click', event => {
   const detail = event.target.closest('[data-detail]');
-  const add = event.target.closest('[data-add]');
+  const control = event.target.closest('[data-add], [data-quantity]');
   if (detail) showDetail(detail.dataset.detail);
-  if (add) addItem(add.dataset.add);
+  if (control) changeProductControl(control, control.closest('.product-quantity'));
   const compare = event.target.closest('[data-compare]');
   if (!compare) return;
   const id = compare.dataset.compare;
@@ -196,9 +225,9 @@ $('products').addEventListener('click', event => {
   }
   syncComparison();
 });
-$('detail-add').addEventListener('click', () => {
-  $('product-dialog').close();
-  addItem(detailId);
+$('detail-quantity').addEventListener('click', event => {
+  const control = event.target.closest('[data-add], [data-quantity]');
+  if (control) changeProductControl(control, $('detail-quantity'));
 });
 $('open-cart').addEventListener('click', () => {
   showCart();
@@ -215,9 +244,11 @@ $('cart-lines').addEventListener('click', event => {
 });
 $('checkout').addEventListener('click', () => {
   if (cart.size === 0) return;
+  const bought = [...cart.keys()];
   cart.clear();
   persistCart();
   showCart();
+  for (const id of bought) syncProductControls(id);
   $('checkout-status').textContent = 'سفارش آزمایشی ثبت شد. سبد خرید خالی شد.';
   $('cart-dialog').querySelector('.close').focus();
 });

@@ -181,3 +181,11 @@ h2 { font-size: clamp(24px, 3.2vw, 39px); font-weight: 830; letter-spacing: -.02
   .compare-inner h2 { font-size: 21px; }
   .compare-inner th, .compare-inner td { font-size: 11px; }
 }
+
+.product-quantity .quantity { gap: 5px; background: #f7eef2; border-radius: 8px; padding: 2px; }
+.product-quantity .quantity button { border-color: transparent; color: var(--accent); font-weight: 750; width: 25px; height: 25px; }
+.quantity .remove { min-width: 32px; width: auto; padding-inline: 5px; font-size: 11px; }
+.quantity-current { min-width: 14px; text-align: center; font-size: 13px; font-weight: 740; }
+.detail-action .quantity { padding: 5px; }
+.detail-action .quantity button { width: 30px; height: 30px; }
+.detail-action .quantity .remove { width: auto; }
